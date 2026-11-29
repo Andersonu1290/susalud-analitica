@@ -9,7 +9,7 @@ import java.util.*;
 @ConditionalOnProperty(name = "susalud.modo", havingValue = "DEMO", matchIfMissing = true)
 @Service
 public class DiagnosticosServiceImpl implements DiagnosticosService {
-    public Map<String, Object> graficos() {
+    public Map<String, Object> graficos(String departamento) {
         Map<String, Object> g = new LinkedHashMap<>();
         g.put("ranking", DemoData.topDiagnosticos(10));
         g.put("distribucion", DemoData.distribucionDx());
@@ -17,4 +17,5 @@ public class DiagnosticosServiceImpl implements DiagnosticosService {
         return g;
     }
     public List<Diagnostico> listar() { return DemoData.diagnosticos(); }
+    public List<String> departamentosConDiagnosticos() { return List.of(); }
 }

@@ -7,6 +7,7 @@ import org.bson.types.Decimal128;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
@@ -298,6 +299,36 @@ public class AnaliticaRepository {
 
     public GraficoDatos distribucionDx() {
         return topDiagnosticos(8);
+    }
+
+    public List<String> departamentosConDiagnosticos() {
+        return mongo.getCollection("diagnosticos_departamento")
+                .distinct("departamento", String.class)
+                .into(new ArrayList<>()).stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    public GraficoDatos diagnosticosPorDepartamento(String departamento) {
+        if (departamento == null || departamento.isBlank()) {
+            return GraficoDatos.de(List.of(), "Atenciones", List.of());
+        }
+        Query query = Query.query(Criteria.where("departamento").is(departamento))
+                .with(Sort.by(Sort.Direction.ASC, "posicion"))
+                .limit(10);
+        List<Diagnostico> diagnoses = mongo.find(
+                query, Document.class, "diagnosticos_departamento").stream()
+                .map(document -> new Diagnostico(
+                        document.getString("diagnostico"),
+                        "Sin descripción",
+                        longNum(document.get("total_atenciones"))))
+                .toList();
+        return GraficoDatos.de(
+                diagnoses.stream().map(Diagnostico::codigo).toList(),
+                "Atenciones",
+                diagnoses.stream().<Number>map(Diagnostico::atenciones).toList());
     }
 
     public GraficoDatos evolucionDx() {

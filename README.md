@@ -34,6 +34,7 @@ La aplicación consume estas colecciones de `susalud_db`:
 | `resumen_departamento` | `departamento`, `total_atenciones` |
 | `tipos_profesionales` | `tipo_profesional`, `total_atenciones` |
 | `resumen_diagnosticos` | `diagnostico`, `total_atenciones` |
+| `diagnosticos_departamento` | `departamento`, `diagnostico`, `total_atenciones`, `posicion` |
 | `resumen_mes` | `periodo` (`YYYY-MM`), `total_atenciones` |
 | `atenciones_octubre` | Registros fuente para KPI, detalles, pacientes, IPRESS y montos |
 

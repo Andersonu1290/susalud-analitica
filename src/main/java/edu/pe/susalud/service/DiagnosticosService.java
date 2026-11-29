@@ -4,6 +4,7 @@ import edu.pe.susalud.model.Diagnostico;
 import java.util.*;
 
 public interface DiagnosticosService {
-    Map<String, Object> graficos();
+    Map<String, Object> graficos(String departamento);
     List<Diagnostico> listar();
+    List<String> departamentosConDiagnosticos();
 }

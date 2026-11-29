@@ -9,6 +9,27 @@
           th:replace="~{layout/base :: topbar('Diagnósticos CIE-10')}"
         ></header>
         <section class="content">
+          <form
+            class="panel mb-3"
+            method="get"
+            th:if="${modo == 'REAL' and !departamentosDx.isEmpty()}"
+          >
+            <label>
+              Diagnósticos por departamento
+              <select
+                class="form-select form-select-sm"
+                name="departamento"
+                onchange="this.form.submit()"
+              >
+                <option
+                  th:each="d : ${departamentosDx}"
+                  th:value="${d}"
+                  th:text="${d}"
+                  th:selected="${d == departamentoDx}"
+                ></option>
+              </select>
+            </label>
+          </form>
           <div class="row g-3 mb-3">
             <div
               class="col-12 col-xl-7"
@@ -21,6 +42,11 @@
             <div
               class="col-12"
               th:insert="~{layout/base :: grafico('Evolución temporal de los 3 diagnósticos principales','evolucion','line','')}"
+            ></div>
+            <div
+              class="col-12"
+              th:if="${modo == 'REAL' and !departamentosDx.isEmpty()}"
+              th:insert="~{layout/base :: grafico('Top diagnósticos del departamento seleccionado','porDepartamento','bar','horizontal')}"
             ></div>
           </div>
           <div class="panel">
