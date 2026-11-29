@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout/base :: head('Diagnósticos CIE-10')}"></head>
+  <body th:classappend="${modo == 'REAL'} ? 'real'">
+    <div class="app">
+      <aside th:replace="~{layout/base :: sidebar('diagnosticos')}"></aside>
+      <main class="main">
+        <header
+          th:replace="~{layout/base :: topbar('Diagnósticos CIE-10')}"
+        ></header>
+        <section class="content">
+          <div class="row g-3 mb-3">
+            <div
+              class="col-12 col-xl-7"
+              th:insert="~{layout/base :: grafico('Ranking de diagnósticos frecuentes','ranking','bar','horizontal')}"
+            ></div>
+            <div
+              class="col-12 col-xl-5"
+              th:insert="~{layout/base :: grafico('Distribución porcentual (pasar el cursor para ver %)','distribucion','doughnut','')}"
+            ></div>
+            <div
+              class="col-12"
+              th:insert="~{layout/base :: grafico('Evolución temporal de los 3 diagnósticos principales','evolucion','line','')}"
+            ></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Códigos CIE-10</h3>
+              <span class="sim">Datos simulados</span>
+              <input
+                type="search"
+                class="form-control form-control-sm buscador"
+                placeholder="Buscar código o descripción…"
+                data-buscar="tablaDx"
+              />
+            </div>
+            <div class="tscroll">
+              <table class="table align-middle" id="tablaDx">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th class="text-end">Atenciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="d : ${filas}">
+                    <td><b th:text="${d.codigo}"></b></td>
+                    <td th:text="${d.descripcion}"></td>
+                    <td
+                      class="text-end"
+                      th:text="${#numbers.formatInteger(d.atenciones,1,'COMMA')}"
+                    ></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+  </body>
+</html>

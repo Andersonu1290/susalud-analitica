@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout/base :: head('Análisis de Atenciones')}"></head>
+  <body th:classappend="${modo == 'REAL'} ? 'real'">
+    <div class="app">
+      <aside th:replace="~{layout/base :: sidebar('atenciones')}"></aside>
+      <main class="main">
+        <header
+          th:replace="~{layout/base :: topbar('Análisis de Atenciones')}"
+        ></header>
+        <section class="content">
+          <div th:replace="~{layout/base :: filtros(true)}"></div>
+          <div class="row g-3 mb-3">
+            <div
+              class="col-12 col-xl-8"
+              th:insert="~{layout/base :: grafico('Evolución de atenciones por mes','evolucion','line','mensual')}"
+            ></div>
+            <div
+              class="col-12 col-md-6 col-xl-4"
+              th:insert="~{layout/base :: grafico('Distribución por tipo de atención','tipo','doughnut','')}"
+            ></div>
+            <div
+              class="col-12"
+              th:insert="~{layout/base :: grafico('Cantidad de atenciones por trimestre','trimestre','bar','')}"
+            ></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Cantidad de atenciones por periodo</h3>
+              <span class="sim">Datos simulados</span>
+            </div>
+            <div class="tscroll">
+              <table class="table align-middle" data-filtrable>
+                <thead>
+                  <tr>
+                    <th>Periodo</th>
+                    <th>Departamento</th>
+                    <th>Clínica</th>
+                    <th class="text-end">Atenciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    th:each="a : ${filas}"
+                    th:attr="data-mes=${a.periodo},data-depto=${a.departamento},data-clinica=${a.clinica}"
+                  >
+                    <td th:text="${a.periodo}"></td>
+                    <td th:text="${a.departamento}"></td>
+                    <td th:text="${a.clinica}"></td>
+                    <td
+                      class="text-end"
+                      th:text="${#numbers.formatInteger(a.cantidad,1,'COMMA')}"
+                    ></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+  </body>
+</html>

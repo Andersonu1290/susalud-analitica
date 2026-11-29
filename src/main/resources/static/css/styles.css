@@ -1,0 +1,355 @@
+:root {
+  --bg: #0b1120;
+  --panel: #151f32;
+  --line: #22304a;
+  --blue: #2563eb;
+  --sky: #38bdf8;
+  --green: #22c55e;
+  --orange: #f59e0b;
+  --tx: #f8fafc;
+  --tx2: #94a3b8;
+  --side: 248px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+h1,
+h3 {
+  margin: 0;
+}
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  background: #0e1627;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 0.8rem;
+  z-index: 50;
+  transition: transform 0.2s;
+}
+.brand {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.3rem 0.6rem 1.4rem;
+}
+.brand svg {
+  width: 30px;
+  height: 30px;
+  color: var(--sky);
+}
+.brand b {
+  font:
+    400 1.9rem/1 "Bebas Neue",
+    sans-serif;
+  letter-spacing: 0.06em;
+  display: block;
+}
+.brand small {
+  color: var(--tx2);
+  font-size: 0.7rem;
+}
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.sidebar nav a {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  color: var(--tx2);
+  text-decoration: none;
+  font-weight: 500;
+}
+.sidebar nav a svg {
+  width: 18px;
+  height: 18px;
+}
+.sidebar nav a:hover {
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--tx);
+}
+.sidebar nav a.active {
+  background: var(--blue);
+  color: #fff;
+}
+.side-foot {
+  margin-top: auto;
+  padding: 0.6rem;
+  color: var(--tx2);
+  font-size: 0.72rem;
+}
+.main {
+  margin-left: var(--side);
+  flex: 1;
+  min-width: 0;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.6rem;
+  background: rgba(11, 17, 32, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1 {
+  font:
+    400 1.9rem/1 "Bebas Neue",
+    sans-serif;
+  letter-spacing: 0.05em;
+  flex: 1;
+}
+.chip {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--orange);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.chip svg {
+  width: 14px;
+  height: 14px;
+}
+.icon-btn {
+  display: none;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--tx);
+  border-radius: 8px;
+  padding: 0.35rem;
+}
+.content {
+  padding: 1.4rem 1.6rem 2.5rem;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.8rem;
+}
+.panel-head h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  flex: 1;
+  min-width: 180px;
+}
+.sim {
+  font-size: 0.68rem;
+  color: var(--orange);
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+  border-radius: 6px;
+  padding: 0.1rem 0.45rem;
+  white-space: nowrap;
+}
+.cbox {
+  position: relative;
+  height: 300px;
+}
+.kpi {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.kpi > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--sky);
+}
+.kpi .lbl {
+  color: var(--tx2);
+  font-size: 0.78rem;
+}
+.kpi .val {
+  font:
+    400 2.1rem/1.1 "Bebas Neue",
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+.kpi .sim {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--tx2);
+  font-size: 0.75rem;
+  min-width: 140px;
+}
+.acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.acciones .btn svg {
+  width: 14px;
+  height: 14px;
+  margin-right: 0.3rem;
+  vertical-align: -2px;
+}
+.form-select,
+.form-control {
+  background-color: #0b1120;
+  border-color: var(--line);
+  color: var(--tx);
+}
+.form-select:focus,
+.form-control:focus {
+  background-color: #0b1120;
+  color: var(--tx);
+  border-color: var(--sky);
+  box-shadow: 0 0 0 0.15rem rgba(56, 189, 248, 0.2);
+}
+.btn-primary {
+  --bs-btn-bg: var(--blue);
+  --bs-btn-border-color: var(--blue);
+}
+.buscador {
+  max-width: 280px;
+}
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--tx);
+  --bs-table-border-color: var(--line);
+  --bs-table-hover-bg: rgba(56, 189, 248, 0.06);
+  margin: 0;
+}
+.table thead th {
+  color: var(--tx2);
+  font-weight: 600;
+  font-size: 0.76rem;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+.tscroll {
+  max-height: 380px;
+  overflow: auto;
+}
+.tscroll.tall {
+  max-height: 560px;
+}
+.mapa {
+  height: 430px;
+  border-radius: 10px;
+  background: #0b1120;
+  border: 1px solid var(--line);
+}
+.mapa-rank {
+  max-height: 430px;
+}
+.leaflet-control-layers {
+  background: var(--panel);
+  color: var(--tx);
+  border: 1px solid var(--line);
+}
+.toast-demo {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--green);
+  color: var(--tx);
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  z-index: 99;
+}
+@media (max-width: 991px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  body.nav-open .sidebar {
+    transform: none;
+  }
+  .main {
+    margin-left: 0;
+  }
+  .icon-btn {
+    display: block;
+  }
+  .content {
+    padding: 1rem;
+  }
+  .chip {
+    font-size: 0.65rem;
+  }
+}
+@media print {
+  .sidebar,
+  .topbar,
+  .filtros,
+  .acciones,
+  .icon-btn {
+    display: none !important;
+  }
+  .main {
+    margin: 0;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .panel {
+    border: 0;
+  }
+  .table {
+    --bs-table-color: #000;
+  }
+  .tscroll {
+    max-height: none;
+  }
+}
+body.real .sim,
+body.real .chip,
+body.real .side-foot {
+  display: none;
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout/base :: head('Resumen General')}"></head>
+  <body th:classappend="${modo == 'REAL'} ? 'real'">
+    <div class="app">
+      <aside th:replace="~{layout/base :: sidebar('dashboard')}"></aside>
+      <main class="main">
+        <header
+          th:replace="~{layout/base :: topbar('Resumen General')}"
+        ></header>
+        <section class="content">
+          <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-3">
+            <div class="col">
+              <div class="kpi">
+                <i data-lucide="stethoscope"></i
+                ><span class="lbl">Total de atenciones médicas</span
+                ><span
+                  class="val"
+                  th:text="${#numbers.formatInteger(kpi.totalAtenciones,1,'COMMA')}"
+                  >0</span
+                ><span class="sim">Simulado</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="kpi">
+                <i data-lucide="users"></i
+                ><span class="lbl">Total de pacientes</span
+                ><span
+                  class="val"
+                  th:text="${#numbers.formatInteger(kpi.totalPacientes,1,'COMMA')}"
+                  >0</span
+                ><span class="sim">Simulado</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="kpi">
+                <i data-lucide="hospital"></i
+                ><span class="lbl">Clínicas / IPRESS</span
+                ><span class="val" th:text="${kpi.totalIpress}">0</span
+                ><span class="sim">Simulado</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="kpi">
+                <i data-lucide="banknote"></i
+                ><span class="lbl">Gasto total cubierto</span
+                ><span
+                  class="val"
+                  th:text="'S/ ' + ${#numbers.formatDecimal(kpi.gastoCubierto / 1000000, 1, 'COMMA', 2, 'POINT')} + ' M'"
+                  >0</span
+                ><span class="sim">Simulado</span>
+              </div>
+            </div>
+            <div class="col">
+              <div class="kpi">
+                <i data-lucide="landmark"></i
+                ><span class="lbl">Total liquidado por IAFAS</span
+                ><span
+                  class="val"
+                  th:text="'S/ ' + ${#numbers.formatDecimal(kpi.totalLiquidado / 1000000, 1, 'COMMA', 2, 'POINT')} + ' M'"
+                  >0</span
+                ><span class="sim">Simulado</span>
+              </div>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div
+              class="col-12 col-xl-8"
+              th:insert="~{layout/base :: grafico('Evolución temporal de las atenciones','evolucion','line','mensual')}"
+            ></div>
+            <div
+              class="col-12 col-md-6 col-xl-4"
+              th:insert="~{layout/base :: grafico('Registros por valor de sexo','sexo','doughnut','')}"
+            ></div>
+            <div
+              class="col-12 col-md-6 col-xl-4"
+              th:insert="~{layout/base :: grafico('Atenciones por grupo de edad','edad','bar','')}"
+            ></div>
+            <div
+              class="col-12 col-xl-8"
+              th:insert="~{layout/base :: grafico('Top 10 diagnósticos más frecuentes','top10','bar','horizontal')}"
+            ></div>
+            <div
+              class="col-12 col-xl-6"
+              th:insert="~{layout/base :: grafico('Atenciones por departamento (top 10)','deptos','bar','')}"
+            ></div>
+            <div
+              class="col-12 col-xl-6"
+              th:insert="~{layout/base :: grafico('Gasto cubierto vs. monto liquidado','finanzas','bar','mensual')}"
+            ></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+  </body>
+</html>

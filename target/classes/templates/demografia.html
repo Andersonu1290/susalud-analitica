@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout/base :: head('Análisis Demográfico')}"></head>
+  <body th:classappend="${modo == 'REAL'} ? 'real'">
+    <div class="app">
+      <aside th:replace="~{layout/base :: sidebar('demografia')}"></aside>
+      <main class="main">
+        <header
+          th:replace="~{layout/base :: topbar('Análisis Demográfico')}"
+        ></header>
+        <section class="content">
+          <div class="row g-3 mb-3">
+            <div
+              class="col-12 col-md-5 col-xl-4"
+              th:insert="~{layout/base :: grafico('Registros por código de sexo','sexo','doughnut','')}"
+            ></div>
+            <div
+              class="col-12 col-md-7 col-xl-8"
+              th:insert="~{layout/base :: grafico('Atenciones por grupo de edad','edad','bar','')}"
+            ></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Rangos de edad con mayor cantidad de atenciones</h3>
+              <span class="sim">Datos simulados</span>
+            </div>
+            <div class="tscroll">
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Grupo</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">% del total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="d,i : ${rangos}">
+                    <td th:text="${i.count}"></td>
+                    <td><b th:text="${d.grupo}"></b></td>
+                    <td
+                      class="text-end"
+                      th:text="${#numbers.formatInteger(d.total(),1,'COMMA')}"
+                    ></td>
+                    <td
+                      class="text-end"
+                      th:text="${total > 0 ? #numbers.formatDecimal(d.total() * 100.0 / total,1,1) + '%' : '0%'}"
+                    ></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+  </body>
+</html>

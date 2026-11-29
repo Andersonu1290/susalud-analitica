@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout/base :: head('Análisis Geográfico')}"></head>
+  <body th:classappend="${modo == 'REAL'} ? 'real'">
+    <div class="app">
+      <aside th:replace="~{layout/base :: sidebar('geografia')}"></aside>
+      <main class="main">
+        <header
+          th:replace="~{layout/base :: topbar('Análisis Geográfico')}"
+        ></header>
+        <section class="content">
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-8">
+              <div class="panel h-100">
+                <div class="panel-head">
+                  <h3>Mapa interactivo del Perú</h3>
+                  <span class="sim">Datos simulados</span>
+                </div>
+                <div id="mapa" class="mapa"></div>
+              </div>
+            </div>
+            <div class="col-12 col-xl-4">
+              <div class="panel h-100">
+                <div class="panel-head">
+                  <h3>Ranking de demanda</h3>
+                  <span class="sim">Datos simulados</span>
+                </div>
+                <div class="tscroll mapa-rank">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Departamento</th>
+                        <th class="text-end">Atenciones</th>
+                        <th class="text-end">%</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr th:each="d,i : ${ranking}">
+                        <td th:text="${i.count}"></td>
+                        <td th:text="${d.nombre}"></td>
+                        <td
+                          class="text-end"
+                          th:text="${#numbers.formatInteger(d.atenciones,1,'COMMA')}"
+                        ></td>
+                        <td
+                          class="text-end"
+                          th:text="${#numbers.formatDecimal(d.atenciones * 100.0 / total,1,1)} + '%'"
+                        ></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div
+              class="col-12"
+              th:insert="~{layout/base :: grafico('Departamentos con mayor demanda (top 10)','ranking','bar','')}"
+            ></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script th:src="@{/js/mapa.js}"></script>
+  </body>
+</html>

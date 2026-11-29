@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout/base :: head('Reportes')}"></head>
+  <body th:classappend="${modo == 'REAL'} ? 'real'">
+    <div class="app">
+      <aside th:replace="~{layout/base :: sidebar('reportes')}"></aside>
+      <main class="main">
+        <header th:replace="~{layout/base :: topbar('Reportes')}"></header>
+        <section class="content">
+          <div th:replace="~{layout/base :: filtros(false)}"></div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Indicadores consolidados</h3>
+              <span class="sim">Datos simulados</span>
+              <div class="acciones">
+                <button class="btn btn-outline-light btn-sm" data-export="csv">
+                  <i data-lucide="file-text"></i>CSV
+                </button>
+                <button class="btn btn-outline-light btn-sm" data-export="xls">
+                  <i data-lucide="file-spreadsheet"></i>Excel
+                </button>
+                <button class="btn btn-primary btn-sm" data-export="pdf">
+                  <i data-lucide="file-down"></i>PDF
+                </button>
+              </div>
+            </div>
+            <div class="tscroll tall">
+              <table class="table align-middle" data-filtrable>
+                <thead>
+                  <tr>
+                    <th>Periodo</th>
+                    <th>Departamento</th>
+                    <th class="text-end">Atenciones</th>
+                    <th class="text-end">Pacientes</th>
+                    <th class="text-end">Gasto cubierto (S/)</th>
+                    <th class="text-end">Liquidado (S/)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    th:each="r : ${filas}"
+                    th:attr="data-mes=${r.periodo},data-depto=${r.departamento}"
+                  >
+                    <td th:text="${r.periodo}"></td>
+                    <td th:text="${r.departamento}"></td>
+                    <td
+                      class="text-end"
+                      th:text="${#numbers.formatInteger(r.atenciones,1,'COMMA')}"
+                    ></td>
+                    <td
+                      class="text-end"
+                      th:text="${#numbers.formatInteger(r.pacientes,1,'COMMA')}"
+                    ></td>
+                    <td
+                      class="text-end"
+                      th:text="${#numbers.formatDecimal(r.gasto,1,'COMMA',2,'POINT')}"
+                    ></td>
+                    <td
+                      class="text-end"
+                      th:text="${#numbers.formatDecimal(r.liquidado,1,'COMMA',2,'POINT')}"
+                    ></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+  </body>
+</html>
