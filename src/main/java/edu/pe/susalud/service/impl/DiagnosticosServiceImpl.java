@@ -16,6 +16,6 @@ public class DiagnosticosServiceImpl implements DiagnosticosService {
         g.put("evolucion", DemoData.evolucionDx());
         return g;
     }
-    public List<Diagnostico> listar() { return DemoData.diagnosticos(); }
+    public List<Diagnostico> listar(String departamento) { return DemoData.diagnosticos(); }
     public List<String> departamentosConDiagnosticos() { return List.of(); }
 }

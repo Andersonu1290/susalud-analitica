@@ -8,5 +8,5 @@ public interface AtencionesService {
     List<Atencion> detalle(Filtro f);
     List<String> meses();
     List<String> departamentos();
-    List<String> clinicas();
+    List<Clinica> clinicas();
 }

@@ -147,7 +147,10 @@ final class DemoData {
         return out;
     }
     static GraficoDatos clinicasGrafico() {
-        List<Finanzas> l = clinicas();
+        List<Finanzas> l = clinicas().stream()
+                .sorted(Comparator.comparingDouble(Finanzas::gastoCubierto).reversed())
+                .limit(10)
+                .toList();
         return new GraficoDatos(l.stream().map(Finanzas::clinica).toList(), List.of(
             new Serie("Gasto cubierto (S/ millones)", l.stream().<Number>map(f -> Math.round(f.gastoCubierto() / 1e4) / 100.0).toList()),
             new Serie("Liquidado IAFAS (S/ millones)", l.stream().<Number>map(f -> Math.round(f.liquidado() / 1e4) / 100.0).toList())));

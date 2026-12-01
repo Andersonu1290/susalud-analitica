@@ -11,6 +11,12 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.*;
@@ -22,8 +28,74 @@ public class AnaliticaRepository {
             "Ene", "Feb", "Mar", "Abr", "May", "Jun",
             "Jul", "Ago", "Sep", "Oct", "Nov", "Dic");
     private static final String ATENCIONES = "atenciones_octubre";
+    private static final Map<String, String> CLINICA_ALIASES = cargarAliasClinicas();
 
     private record DepartamentoInfo(String nombre, double lat, double lng) {}
+    private record ClinicaMonto(String codigo, double gasto, double liquidado) {}
+
+    private static final Map<String, String> TIPOS_PROFESIONAL = Map.ofEntries(
+            Map.entry("1", "Médico"),
+            Map.entry("3", "Odontólogo"),
+            Map.entry("0", "Sin colegiatura"),
+            Map.entry("10", "Nutricionista"),
+            Map.entry("6", "Enfermero"),
+            Map.entry("8", "Psicólogo"),
+            Map.entry("9", "Tecnólogo médico"),
+            Map.entry("5", "Obstetra"),
+            Map.entry("2", "Químico farmacéutico"),
+            Map.entry("4", "Biólogo"));
+
+    private static final Map<String, String> DESCRIPCIONES_CIE10 = Map.ofEntries(
+            Map.entry("K02.1", "Caries de la dentina"),
+            Map.entry("I10.X", "Hipertensión esencial (primaria)"),
+            Map.entry("Z00.0", "Examen médico general"),
+            Map.entry("E78.2", "Hiperlipidemia mixta"),
+            Map.entry("J00.X", "Rinofaringitis aguda (resfriado común)"),
+            Map.entry("Z01.4", "Examen ginecológico"),
+            Map.entry("J02.9", "Faringitis aguda, no especificada"),
+            Map.entry("E11.9", "Diabetes mellitus tipo 2, sin complicaciones"),
+            Map.entry("J45.9", "Asma, no especificada"),
+            Map.entry("Z00.1", "Control de salud de rutina del niño"),
+            Map.entry("A09.X", "Diarrea y gastroenteritis de presunto origen infeccioso"),
+            Map.entry("M54.5", "Lumbago (dolor lumbar bajo)"),
+            Map.entry("C50.9", "Tumor maligno de la mama"),
+            Map.entry("J30.4", "Rinitis alérgica, no especificada"),
+            Map.entry("N39.0", "Infección de vías urinarias"),
+            Map.entry("S93.4", "Esguince de tobillo"),
+            Map.entry("R10.4", "Otros dolores abdominales y los no especificados"),
+            Map.entry("Z12.9", "Examen de pesquisa especial para tumor"),
+            Map.entry("Z01.0", "Examen de los ojos y de la visión"),
+            Map.entry("H52.7", "Trastorno de la refracción, no especificado"),
+            Map.entry("H04.1", "Otros trastornos de la glándula lagrimal (ojo seco)"),
+            Map.entry("E03.9", "Hipotiroidismo, no especificado"),
+            Map.entry("N40.X", "Hiperplasia de la próstata"),
+            Map.entry("M51.1", "Trastorno de disco lumbar con radiculopatía"),
+            Map.entry("J20.9", "Bronquitis aguda, no especificada"),
+            Map.entry("E16.9", "Trastorno de la secreción interna del páncreas, no especificado"),
+            Map.entry("M75.1", "Síndrome del manguito rotatorio (hombro)"),
+            Map.entry("M54.2", "Cervicalgia (dolor de cuello)"),
+            Map.entry("K30.X", "Dispepsia"),
+            Map.entry("R50.9", "Fiebre, no especificada"),
+            Map.entry("Z34.9", "Supervisión de embarazo normal"),
+            Map.entry("M54.4", "Lumbago con ciática"),
+            Map.entry("Z01.2", "Examen odontológico"),
+            Map.entry("M22.4", "Condromalacia de la rótula"),
+            Map.entry("E03.8", "Otros hipotiroidismos especificados"),
+            Map.entry("S83.2", "Desgarro de menisco"),
+            Map.entry("L70.0", "Acné vulgar"),
+            Map.entry("R52.9", "Dolor, no especificado"),
+            Map.entry("R51.X", "Cefalea (dolor de cabeza)"),
+            Map.entry("M25.5", "Dolor en articulación"),
+            Map.entry("R68.8", "Otros síntomas y signos generales especificados"),
+            Map.entry("J06.9", "Infección aguda de las vías respiratorias superiores"),
+            Map.entry("D50.9", "Anemia por deficiencia de hierro"),
+            Map.entry("S60.0", "Contusión de dedo de la mano"),
+            Map.entry("Z35.9", "Supervisión de embarazo de alto riesgo"),
+            Map.entry("K59.0", "Estreñimiento"),
+            Map.entry("J03.9", "Amigdalitis aguda, no especificada"),
+            Map.entry("K21.9", "Reflujo gastroesofágico sin esofagitis"),
+            Map.entry("K29.7", "Gastritis, no especificada"),
+            Map.entry("E78.0", "Hipercolesterolemia pura"));
 
     private static final Map<String, DepartamentoInfo> DEPARTAMENTOS = Map.ofEntries(
             Map.entry("01", new DepartamentoInfo("Amazonas", -6.23, -77.87)),
@@ -84,7 +156,13 @@ public class AnaliticaRepository {
 
     private static List<Document> pipeline(Filtro filtro) {
         Document date = new Document("$toString", "$VFECPRES_ATE");
-        Document ubigeo = new Document("$toString", "$UBIGEOIPRESS_ATE");
+        Document ubigeo = new Document("$ifNull", List.of(
+                new Document("$toString", "$VUBIGEOIPRESS_ATE"),
+                ""));
+        Document ubigeoNormalizado = new Document("$cond", List.of(
+                new Document("$eq", List.of(new Document("$strLenBytes", ubigeo), 5)),
+                new Document("$concat", List.of("0", ubigeo)),
+                ubigeo));
         Document monthText = new Document("$substrBytes", List.of(date, 4, 2));
         Document addFields = new Document("_period",
                 new Document("$concat", List.of(
@@ -92,7 +170,7 @@ public class AnaliticaRepository {
                         "-",
                         monthText)))
                 .append("_month", new Document("$toInt", monthText))
-                .append("_departmentCode", new Document("$substrBytes", List.of(ubigeo, 0, 2)));
+                .append("_departmentCode", new Document("$substrBytes", List.of(ubigeoNormalizado, 0, 2)));
         Document match = new Document("_month",
                 new Document("$gte", filtro.desde() + 1).append("$lte", filtro.hasta() + 1));
 
@@ -227,7 +305,7 @@ public class AnaliticaRepository {
                     .append("total", new Document("$sum", 1))));
             stages.add(new Document("$sort", new Document("total", -1)));
             for (Document document : aggregateAtenciones(stages)) {
-                types.add("Tipo " + Objects.toString(document.get("_id"), "sin dato"));
+                types.add(nombreTipoProfesional(document.get("_id")));
                 totals.add(longNum(document.get("total")));
             }
             return GraficoDatos.de(types, "Atenciones", totals);
@@ -235,10 +313,23 @@ public class AnaliticaRepository {
         for (Document document : mongo.find(
                 new Query().with(Sort.by(Sort.Direction.DESC, "total_atenciones")),
                 Document.class, "tipos_profesionales")) {
-            types.add("Tipo " + document.get("tipo_profesional"));
+            types.add(nombreTipoProfesional(document.get("tipo_profesional")));
             totals.add(num(document.get("total_atenciones")));
         }
         return GraficoDatos.de(types, "Atenciones", totals);
+    }
+
+    private static String nombreTipoProfesional(Object value) {
+        String codigo = Objects.toString(value, "sin dato").trim();
+        String normalizado = codigo.replaceFirst("^0+(?!$)", "");
+        return TIPOS_PROFESIONAL.getOrDefault(normalizado, "Tipo " + codigo);
+    }
+
+    private static String descripcionCie10(String codigo) {
+        return codigo == null
+                ? "Sin descripción"
+                : DESCRIPCIONES_CIE10.getOrDefault(
+                        codigo.trim().toUpperCase(Locale.ROOT), "Sin descripción");
     }
 
     public List<Atencion> detalle(Filtro filtro) {
@@ -251,14 +342,18 @@ public class AnaliticaRepository {
                 .append("_id.departamento", 1)));
 
         List<Atencion> rows = new ArrayList<>();
+        Map<String, String> aliases = aliasClinicas(clinicasPorGasto());
         for (Document document : aggregateAtenciones(stages)) {
             Document key = document.get("_id", Document.class);
             String code = key.getString("departamento");
+            String codigoClinica = Objects.toString(key.get("clinica"), "");
             rows.add(new Atencion(
                     key.getString("periodo"),
                     (int) longNum(document.get("cantidad")),
                     nombreDepartamento(code),
-                    Objects.toString(key.get("clinica"), "")));
+                    aliases.getOrDefault(
+                            codigoClinica,
+                            codigoClinica.isBlank() ? "Sin dato" : "Clínica sin identificar")));
         }
         return rows;
     }
@@ -267,29 +362,43 @@ public class AnaliticaRepository {
         return departamentos().stream().map(Departamento::nombre).sorted().toList();
     }
 
-    public List<String> clinicasNombres() {
-        return mongo.getCollection(ATENCIONES).distinct("VCODIPRESS_FAC", String.class)
-                .into(new ArrayList<>()).stream()
-                .filter(Objects::nonNull)
-                .sorted()
+    public List<Clinica> clinicasNombres() {
+        List<ClinicaMonto> rows = clinicasPorGasto();
+        Map<String, String> aliases = aliasClinicas(rows);
+        return rows.stream()
+                .map(row -> new Clinica(row.codigo(), aliases.get(row.codigo())))
                 .toList();
     }
 
     public List<Diagnostico> diagnosticos() {
-        List<Diagnostico> diagnoses = new ArrayList<>();
-        for (Document document : mongo.find(
-                new Query().with(Sort.by(Sort.Direction.DESC, "total_atenciones")).limit(50),
-                Document.class, "resumen_diagnosticos")) {
-            diagnoses.add(new Diagnostico(
-                    document.getString("diagnostico"),
-                    "Sin descripción",
-                    longNum(document.get("total_atenciones"))));
-        }
-        return diagnoses;
+        return diagnosticos(null);
+    }
+
+    public List<Diagnostico> diagnosticos(String departamento) {
+        boolean todos = departamento == null || departamento.isBlank();
+        Query query = todos
+                ? new Query().with(Sort.by(Sort.Direction.DESC, "total_atenciones")).limit(50)
+                : Query.query(Criteria.where("departamento").is(departamento))
+                        .with(Sort.by(Sort.Direction.ASC, "posicion"))
+                        .limit(50);
+        String collection = todos ? "resumen_diagnosticos" : "diagnosticos_departamento";
+        return mongo.find(query, Document.class, collection).stream()
+                .map(document -> {
+                    String codigo = document.getString("diagnostico");
+                    return new Diagnostico(
+                            codigo,
+                            descripcionCie10(codigo),
+                            longNum(document.get("total_atenciones")));
+                })
+                .toList();
     }
 
     public GraficoDatos topDiagnosticos(int count) {
-        List<Diagnostico> diagnoses = diagnosticos();
+        return topDiagnosticos(count, null);
+    }
+
+    public GraficoDatos topDiagnosticos(int count, String departamento) {
+        List<Diagnostico> diagnoses = diagnosticos(departamento);
         List<Diagnostico> top = diagnoses.subList(0, Math.min(count, diagnoses.size()));
         return GraficoDatos.de(
                 top.stream().map(Diagnostico::codigo).toList(),
@@ -298,7 +407,11 @@ public class AnaliticaRepository {
     }
 
     public GraficoDatos distribucionDx() {
-        return topDiagnosticos(8);
+        return distribucionDx(null);
+    }
+
+    public GraficoDatos distribucionDx(String departamento) {
+        return topDiagnosticos(8, departamento);
     }
 
     public List<String> departamentosConDiagnosticos() {
@@ -311,43 +424,28 @@ public class AnaliticaRepository {
                 .toList();
     }
 
-    public GraficoDatos diagnosticosPorDepartamento(String departamento) {
-        if (departamento == null || departamento.isBlank()) {
-            return GraficoDatos.de(List.of(), "Atenciones", List.of());
-        }
-        Query query = Query.query(Criteria.where("departamento").is(departamento))
-                .with(Sort.by(Sort.Direction.ASC, "posicion"))
-                .limit(10);
-        List<Diagnostico> diagnoses = mongo.find(
-                query, Document.class, "diagnosticos_departamento").stream()
-                .map(document -> new Diagnostico(
-                        document.getString("diagnostico"),
-                        "Sin descripción",
-                        longNum(document.get("total_atenciones"))))
-                .toList();
-        return GraficoDatos.de(
-                diagnoses.stream().map(Diagnostico::codigo).toList(),
-                "Atenciones",
-                diagnoses.stream().<Number>map(Diagnostico::atenciones).toList());
+    public GraficoDatos evolucionDx() {
+        return evolucionDx(null);
     }
 
-    public GraficoDatos evolucionDx() {
-        List<Diagnostico> top = diagnosticos().stream().limit(3).toList();
+    public GraficoDatos evolucionDx(String departamento) {
+        List<Diagnostico> top = diagnosticos(departamento).stream().limit(3).toList();
         if (top.isEmpty()) return GraficoDatos.de(List.of(), "Atenciones", List.of());
 
-        List<Document> stages = pipeline(Filtro.todos());
-        stages.add(new Document("$match", new Document("VPRIDIAGCIE_ATE",
-                new Document("$in", top.stream().map(Diagnostico::codigo).toList()))));
-        stages.add(new Document("$group", new Document("_id", new Document("periodo", "$_period")
-                        .append("diagnostico", "$VPRIDIAGCIE_ATE"))
-                .append("total", new Document("$sum", 1))));
-        stages.add(new Document("$sort", new Document("_id.periodo", 1)));
+        String departamentoResumen = departamento == null || departamento.isBlank()
+                ? "Todos"
+                : departamento;
+        Query query = Query.query(Criteria.where("departamento").is(departamentoResumen)
+                        .and("diagnostico").in(top.stream().map(Diagnostico::codigo).toList()))
+                .with(Sort.by(Sort.Direction.ASC, "periodo"));
 
         Map<String, Map<String, Long>> totalsByPeriod = new TreeMap<>();
-        for (Document document : aggregateAtenciones(stages)) {
-            Document key = document.get("_id", Document.class);
-            totalsByPeriod.computeIfAbsent(key.getString("periodo"), ignored -> new HashMap<>())
-                    .put(key.getString("diagnostico"), longNum(document.get("total")));
+        for (Document document : mongo.find(
+                query, Document.class, "diagnosticos_mes_departamento")) {
+            String periodo = document.getString("periodo");
+            String codigo = document.getString("diagnostico");
+            totalsByPeriod.computeIfAbsent(periodo, ignored -> new HashMap<>())
+                    .put(codigo, totalAtenciones(document.get("total_atenciones")));
         }
         List<String> periods = new ArrayList<>(totalsByPeriod.keySet());
         List<Serie> series = top.stream()
@@ -357,6 +455,13 @@ public class AnaliticaRepository {
                         .toList()))
                 .toList();
         return new GraficoDatos(periods, series);
+    }
+
+    private static long totalAtenciones(Object value) {
+        if (value instanceof String text) return Long.parseLong(text.trim());
+        if (value instanceof Number || value instanceof Decimal128) return longNum(value);
+        throw new IllegalArgumentException(
+                "Valor inválido para total_atenciones en diagnosticos_mes_departamento: " + value);
     }
 
     public List<Demografia> demografia() {
@@ -442,16 +547,26 @@ public class AnaliticaRepository {
     }
 
     public List<Finanzas> clinicas() {
+        List<ClinicaMonto> grouped = clinicasPorGasto();
+        Map<String, String> aliases = aliasClinicas(grouped);
+        return grouped.stream()
+                .map(row -> new Finanzas(
+                        aliases.get(row.codigo()), row.gasto(), row.liquidado()))
+                .toList();
+    }
+
+    private List<ClinicaMonto> clinicasPorGasto() {
         List<Document> stages = List.of(
                 new Document("$group", new Document("_id", "$VCODIPRESS_FAC")
                         .append("gasto", new Document("$sum", "$VTOTGASTCUBSIGV_ATE"))
                         .append("liquidado", new Document("$sum", "$VTOTLIQIAFAS_ATE"))),
-                new Document("$sort", new Document("gasto", -1)));
-        List<Finanzas> rows = new ArrayList<>();
+                new Document("$sort", new Document("gasto", -1).append("_id", 1)));
+        List<ClinicaMonto> rows = new ArrayList<>();
         for (Document document : aggregateAtenciones(stages)) {
             Object id = document.get("_id");
             if (id != null) {
-                rows.add(new Finanzas(id.toString(),
+                rows.add(new ClinicaMonto(
+                        id.toString(),
                         num(document.get("gasto")),
                         num(document.get("liquidado"))));
             }
@@ -459,8 +574,54 @@ public class AnaliticaRepository {
         return rows;
     }
 
+    private static Map<String, String> aliasClinicas(List<ClinicaMonto> rows) {
+        Map<String, String> aliases = new LinkedHashMap<>();
+        for (ClinicaMonto row : rows) {
+            aliases.put(row.codigo(),
+                    CLINICA_ALIASES.getOrDefault(row.codigo(), "IPRESS sin alias"));
+        }
+        return aliases;
+    }
+
+    private static Map<String, String> cargarAliasClinicas() {
+        try (InputStream input = AnaliticaRepository.class.getResourceAsStream(
+                "/data/clinicas-alias.csv")) {
+            if (input == null) {
+                throw new IllegalStateException("No se encontró /data/clinicas-alias.csv");
+            }
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(input, StandardCharsets.UTF_8))) {
+                if (!"codigo_ipress,alias".equals(reader.readLine())) {
+                    throw new IllegalStateException("Encabezado inválido en clinicas-alias.csv");
+                }
+                Map<String, String> aliases = new LinkedHashMap<>();
+                String line;
+                int lineNumber = 1;
+                while ((line = reader.readLine()) != null) {
+                    lineNumber++;
+                    if (line.isBlank()) continue;
+                    String[] fields = line.split(",", 2);
+                    if (fields.length != 2 || fields[0].isBlank() || fields[1].isBlank()) {
+                        throw new IllegalStateException(
+                                "Fila inválida en clinicas-alias.csv: " + lineNumber);
+                    }
+                    if (aliases.putIfAbsent(fields[0], fields[1]) != null) {
+                        throw new IllegalStateException(
+                                "Código IPRESS duplicado en clinicas-alias.csv: " + lineNumber);
+                    }
+                }
+                if (aliases.isEmpty()) {
+                    throw new IllegalStateException("clinicas-alias.csv no contiene alias");
+                }
+                return Map.copyOf(aliases);
+            }
+        } catch (IOException exception) {
+            throw new UncheckedIOException("No se pudo leer clinicas-alias.csv", exception);
+        }
+    }
+
     public GraficoDatos clinicasGrafico() {
-        List<Finanzas> rows = clinicas();
+        List<Finanzas> rows = clinicas().stream().limit(10).toList();
         return new GraficoDatos(
                 rows.stream().map(Finanzas::clinica).toList(),
                 List.of(

@@ -19,5 +19,7 @@ public class AtencionesServiceImpl implements AtencionesService {
     public List<Atencion> detalle(Filtro f) { return DemoData.detalle(f); }
     public List<String> meses() { return DemoData.MESES; }
     public List<String> departamentos() { return DemoData.DEP4; }
-    public List<String> clinicas() { return List.of(DemoData.CL); }
+    public List<Clinica> clinicas() {
+        return Arrays.stream(DemoData.CL).map(nombre -> new Clinica(nombre, nombre)).toList();
+    }
 }

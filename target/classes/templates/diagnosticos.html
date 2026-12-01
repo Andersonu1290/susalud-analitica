@@ -10,7 +10,7 @@
         ></header>
         <section class="content">
           <form
-            class="panel mb-3"
+            class="filtros panel mb-3"
             method="get"
             th:if="${modo == 'REAL' and !departamentosDx.isEmpty()}"
           >
@@ -19,8 +19,10 @@
               <select
                 class="form-select form-select-sm"
                 name="departamento"
-                onchange="this.form.submit()"
               >
+                <option value="" th:selected="${departamentoDx == null}"
+                  >Todos</option
+                >
                 <option
                   th:each="d : ${departamentosDx}"
                   th:value="${d}"
@@ -29,6 +31,11 @@
                 ></option>
               </select>
             </label>
+            <div class="acciones">
+              <button type="submit" class="btn btn-primary btn-sm">
+                Aplicar
+              </button>
+            </div>
           </form>
           <div class="row g-3 mb-3">
             <div
@@ -42,11 +49,6 @@
             <div
               class="col-12"
               th:insert="~{layout/base :: grafico('Evolución temporal de los 3 diagnósticos principales','evolucion','line','')}"
-            ></div>
-            <div
-              class="col-12"
-              th:if="${modo == 'REAL' and !departamentosDx.isEmpty()}"
-              th:insert="~{layout/base :: grafico('Top diagnósticos del departamento seleccionado','porDepartamento','bar','horizontal')}"
             ></div>
           </div>
           <div class="panel">

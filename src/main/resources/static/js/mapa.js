@@ -1,8 +1,9 @@
 (function () {
   const REAL = document.body.classList.contains("real");
   const map = L.map("mapa").setView([-9.2, -75.0], 5);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: "© OpenStreetMap · © CARTO",
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution:
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
     maxZoom: 10,
     minZoom: 4,
   }).addTo(map);

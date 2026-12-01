@@ -13,12 +13,11 @@ public class DiagnosticosServiceMongoImpl implements DiagnosticosService {
     public DiagnosticosServiceMongoImpl(AnaliticaRepository r) { this.r = r; }
     public Map<String, Object> graficos(String departamento) {
         Map<String, Object> g = new LinkedHashMap<>();
-        g.put("ranking", r.topDiagnosticos(10));
-        g.put("distribucion", r.distribucionDx());
-        g.put("evolucion", r.evolucionDx());
-        g.put("porDepartamento", r.diagnosticosPorDepartamento(departamento));
+        g.put("ranking", r.topDiagnosticos(10, departamento));
+        g.put("distribucion", r.distribucionDx(departamento));
+        g.put("evolucion", r.evolucionDx(departamento));
         return g;
     }
-    public List<Diagnostico> listar() { return r.diagnosticos(); }
+    public List<Diagnostico> listar(String departamento) { return r.diagnosticos(departamento); }
     public List<String> departamentosConDiagnosticos() { return r.departamentosConDiagnosticos(); }
 }

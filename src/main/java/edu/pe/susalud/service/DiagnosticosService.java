@@ -5,6 +5,6 @@ import java.util.*;
 
 public interface DiagnosticosService {
     Map<String, Object> graficos(String departamento);
-    List<Diagnostico> listar();
+    List<Diagnostico> listar(String departamento);
     List<String> departamentosConDiagnosticos();
 }

@@ -12,6 +12,37 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2600);
 }
 
+function prepararReportePdf(tabla) {
+  const header = document.querySelector("[data-print-report]");
+  if (!header) return;
+
+  const valorSeleccionado = (name, fallback) => {
+    const select = document.querySelector(`.filtros select[name="${name}"]`);
+    return select?.selectedOptions[0]?.textContent.trim() || fallback;
+  };
+  const setDato = (name, value) => {
+    const target = header.querySelector(`[data-print-${name}]`);
+    if (target) target.textContent = value;
+  };
+
+  setDato(
+    "periodo",
+    `${valorSeleccionado("desde", "Todos")} – ${valorSeleccionado("hasta", "Todos")}`,
+  );
+  setDato("departamento", valorSeleccionado("depto", "Todos"));
+  setDato(
+    "filas",
+    tabla.querySelectorAll("tbody tr:not([hidden])").length.toLocaleString("es-PE"),
+  );
+  setDato(
+    "generado",
+    new Intl.DateTimeFormat("es-PE", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date()),
+  );
+}
+
 // Buscador de tablas (en el navegador)
 document.querySelectorAll("[data-buscar]").forEach((i) =>
   i.addEventListener("input", () => {
@@ -28,6 +59,7 @@ document.querySelectorAll("[data-export]").forEach((b) =>
     const tipo = b.dataset.export,
       t = document.querySelector("table[data-filtrable]");
     if (tipo === "pdf") {
+      prepararReportePdf(t);
       window.print();
       return;
     }

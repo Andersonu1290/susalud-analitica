@@ -35,12 +35,16 @@ La aplicación consume estas colecciones de `susalud_db`:
 | `tipos_profesionales` | `tipo_profesional`, `total_atenciones` |
 | `resumen_diagnosticos` | `diagnostico`, `total_atenciones` |
 | `diagnosticos_departamento` | `departamento`, `diagnostico`, `total_atenciones`, `posicion` |
+| `diagnosticos_mes_departamento` | `departamento`, `diagnostico`, `periodo` (`YYYY-MM`), `total_atenciones`; incluye `Todos` para el total general |
 | `resumen_mes` | `periodo` (`YYYY-MM`), `total_atenciones` |
 | `atenciones_octubre` | Registros fuente para KPI, detalles, pacientes, IPRESS y montos |
 
-`atenciones_octubre` usa `VFECPRES_ATE`, `UBIGEOIPRESS_ATE`,
+`atenciones_octubre` usa `VFECPRES_ATE`, `VUBIGEOIPRESS_ATE`,
 `VCODIPRESS_FAC`, `VNUMDOCIDEN_ATE`, `VSEXOPAC_ATE`,
 `VTOTGASTCUBSIGV_ATE` y `VTOTLIQIAFAS_ATE`, entre otros campos compartidos.
+Los nombres visibles de las IPRESS se resuelven con el cruce código-alias de
+`src/main/resources/data/clinicas-alias.csv`; los filtros conservan el código
+original de `VCODIPRESS_FAC`.
 `resumen_edad` no incluye sexo; el análisis por edad muestra el total observado
 en vez de repartirlo artificialmente entre hombres y mujeres.
 

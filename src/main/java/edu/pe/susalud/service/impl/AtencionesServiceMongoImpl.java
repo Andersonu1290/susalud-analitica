@@ -39,7 +39,7 @@ public class AtencionesServiceMongoImpl implements AtencionesService {
         return r.departamentosNombres(); 
     }
     
-    public List<String> clinicas() { 
-        return r.clinicasNombres(); 
+    public List<Clinica> clinicas() {
+        return r.clinicasNombres();
     }
 }

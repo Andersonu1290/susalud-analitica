@@ -36,11 +36,22 @@ if (window.Chart) {
   Chart.defaults.borderColor = "rgba(148,163,184,.12)";
 }
 
+function etiquetasParaGrafico(clave, etiquetas) {
+  if (clave !== "sexo") return etiquetas.slice();
+  return etiquetas.map((etiqueta) => {
+    const codigo = String(etiqueta).trim().replace(/^código\s*/i, "");
+    if (codigo === "2") return "Masculino";
+    if (codigo === "1") return "Femenino";
+    return etiqueta;
+  });
+}
+
 function crear(el, tipo, d, opt) {
   if (!el || !d || !window.Chart) return;
   const circ = tipo === "doughnut" || tipo === "pie",
     horiz = opt.includes("horizontal"),
     stack = opt.includes("stacked");
+  const labels = etiquetasParaGrafico(el.dataset.chart, d.etiquetas);
   const ds = d.series.map((s, i) => {
     const c = PAL[i % PAL.length];
     return {
@@ -64,7 +75,7 @@ function crear(el, tipo, d, opt) {
   const cat = { stacked: stack, grid: { display: false } };
   const ch = new Chart(el, {
     type: tipo,
-    data: { labels: d.etiquetas.slice(), datasets: ds },
+    data: { labels, datasets: ds },
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -97,7 +108,7 @@ function crear(el, tipo, d, opt) {
   });
   REG.push({
     ch,
-    labels: d.etiquetas.slice(),
+    labels: labels.slice(),
     data: ds.map((x) => x.data.slice()),
     mensual: opt.includes("mensual"),
   });

@@ -20,17 +20,14 @@ public class DiagnosticosController {
             @RequestParam(name = "departamento", required = false) String departamento,
             Model m) {
         var departamentos = s.departamentosConDiagnosticos();
-        String seleccionado = departamento;
-        if (seleccionado == null && !departamentos.isEmpty()) {
-            seleccionado = departamentos.get(0);
-        }
+        String seleccionado = departamento == null || departamento.isBlank() ? null : departamento;
         if (seleccionado != null && !departamentos.contains(seleccionado)) {
             throw new ResponseStatusException(BAD_REQUEST, "Departamento no válido");
         }
         m.addAttribute("departamentosDx", departamentos);
         m.addAttribute("departamentoDx", seleccionado);
         m.addAttribute("datos", s.graficos(seleccionado));
-        m.addAttribute("filas", s.listar());
+        m.addAttribute("filas", s.listar(seleccionado));
         return "diagnosticos";
     }
 }

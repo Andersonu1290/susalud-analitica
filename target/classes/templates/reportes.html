@@ -1,14 +1,47 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
   <head th:replace="~{layout/base :: head('Reportes')}"></head>
-  <body th:classappend="${modo == 'REAL'} ? 'real'">
+  <body
+    class="reporte-pdf"
+    th:classappend="${modo == 'REAL'} ? 'real'"
+  >
     <div class="app">
       <aside th:replace="~{layout/base :: sidebar('reportes')}"></aside>
       <main class="main">
         <header th:replace="~{layout/base :: topbar('Reportes')}"></header>
         <section class="content">
+          <div class="report-print-header" data-print-report>
+            <div class="report-print-brand">
+              <strong>SUSALUD · ANALÍTICA</strong>
+              <span class="report-print-demo" th:if="${modo != 'REAL'}"
+                >DATOS SIMULADOS · MODO DEMO</span
+              >
+            </div>
+            <h2>Reporte de indicadores consolidados</h2>
+            <p class="report-print-subtitle">
+              Atenciones, pacientes y montos por periodo y departamento
+            </p>
+            <dl class="report-print-meta">
+              <div>
+                <dt>Periodo</dt>
+                <dd data-print-periodo></dd>
+              </div>
+              <div>
+                <dt>Departamento</dt>
+                <dd data-print-departamento></dd>
+              </div>
+              <div>
+                <dt>Filas incluidas</dt>
+                <dd data-print-filas></dd>
+              </div>
+              <div>
+                <dt>Generado</dt>
+                <dd data-print-generado></dd>
+              </div>
+            </dl>
+          </div>
           <div th:replace="~{layout/base :: filtros(false)}"></div>
-          <div class="panel">
+          <div class="panel reportes-panel">
             <div class="panel-head">
               <h3>Indicadores consolidados</h3>
               <span class="sim">Datos simulados</span>
