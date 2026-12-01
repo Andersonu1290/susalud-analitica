@@ -6,6 +6,7 @@ COPY pom.xml .
 COPY src/main/java ./src/main/java
 COPY src/main/resources/static ./src/main/resources/static
 COPY src/main/resources/templates ./src/main/resources/templates
+COPY src/main/resources/data ./src/main/resources/data
 COPY src/main/resources/application-prod.properties ./src/main/resources/application-prod.properties
 
 RUN mvn -B -DskipTests package
