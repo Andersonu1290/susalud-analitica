@@ -2,7 +2,7 @@
 
 Aplicación web que muestra indicadores de atenciones de salud privada a partir de datos abiertos de SUSALUD. Un CSV de más de 400,000 registros se procesa con **Apache Spark (PySpark)**, los resultados se guardan como **colecciones de resumen en MongoDB Atlas** y una aplicación **Spring Boot** los consulta para mostrar KPIs y gráficos con carga rápida.
 
-**Demo en vivo:** https://sibarita-api.onrender.com
+**Demo en vivo:** https://susalud-analitica.onrender.com/
 
 <img width="1917" height="967" alt="image" src="https://github.com/user-attachments/assets/8ca0d21c-077d-43ca-ae7a-24d9e958b2b8" />
 
